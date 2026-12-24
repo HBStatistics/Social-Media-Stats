@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="local-page-stability.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API · Social Media Stats</title>
+  <link rel="icon" type="image/png"
+        href="https://yt3.ggpht.com/6lkWihxgCBYVkxdzFdKlAnEQfVhHL9BxcMzeUORTzBepIZ6YzUTYWQXCJ_s-86YQHMLJQb0IrA=s600-c-k-c0x00ffffff-no-rj-rp-mo">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background:#0a0a0a;
+      color:#f5f5f5;
+      font-family:'Poppins',sans-serif;
+      overflow-x:hidden;
+      transition:background .3s,color .3s;
+    }
+    .card{background:#141414;border:1px solid #1f1f1f;border-radius:5px}
+
+    /* LIGHT MODE */
+    .light{background:#f9f9f9;color:#111}
+    .light .card{background:#fff;border-color:#ddd}
+    .light nav,.light footer{background:#fefefe;border-color:#e5e5e5}
+    .light .text-gray-300,.light .text-gray-400,.light .text-gray-500{color:#444}
+    .light #themeToggle{background:#fefefe;border-color:#ddd}
+    main article { min-width:0 }
+    pre { background:#1a1a1a; border:1px solid #333; border-radius:4px }
+    pre { padding:1rem; white-space:pre-wrap; font:13px/1.8 Consolas,monospace }
+    main { overflow-wrap:anywhere }
+    .light pre { background:#fafafa; color:#111; border-color:#ddd }
+    .light .text-white { color:#111 }
+  </style>
+  <link rel="stylesheet" href="navigation.css">
+</head>
+<body class="flex flex-col min-h-screen leading-relaxed">
+  <nav class="flex justify-between items-center bg-[#111] border-b border-[#222] px-4 md:px-10 py-3 relative text-[15px] transition">
+    <div class="flex items-center space-x-3 text-gray-300">
+      <img src="https://yt3.ggpht.com/6lkWihxgCBYVkxdzFdKlAnEQfVhHL9BxcMzeUORTzBepIZ6YzUTYWQXCJ_s-86YQHMLJQb0IrA=s600-c-k-c0x00ffffff-no-rj-rp-mo"
+           alt="Social Media Stats Logo" class="w-9 h-9 rounded-full">
+      <h1 class="text-lg font-semibold">
+        <span class="text-white">Social</span><span class="text-pink-500"> Media Stats</span>
+      </h1>
+
+      <div class="hidden md:flex items-center space-x-5 ml-4">
+        <a href="index.html" class="hover:text-pink-400">Home</a>
+        <a href="youtube.html" class="hover:text-pink-400">YouTube</a>
+        <a href="compare.html" class="hover:text-pink-400">Compare</a>
+        <a href="api.html" class="nav-api">API</a>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <!-- THEME TOGGLE -->
+      <button id="themeToggle"
+              class="w-9 h-9 flex items-center justify-center rounded-sm bg-[#1a1a1a] border border-[#333] hover:bg-[#222] transition text-lg">
+        🌙
+      </button>
+
+    </div>
+  </nav>
+  <main class="flex-grow w-full max-w-6xl mx-auto px-5 py-8 space-y-6">
+    <section>
+      <p class="text-pink-500 text-sm font-bold uppercase tracking-wider mb-2">SMS API</p>
+      <h1 class="text-3xl font-bold mb-3">API Documentation</h1>
+    </section>
+
+    <section class="grid md:grid-cols-2 gap-4" aria-label="API endpoints">
+      <article class="card p-6"><h2 class="text-xl font-bold mb-2">Catalog and search</h2><p class="text-gray-400 text-sm mb-4">No account or API key required. Pagination is capped at 100 rows per request.</p>
+        <pre>GET /api/v1/meta
+GET /api/v1/channels?offset=0&amp;limit=50
+GET /api/v1/channels?country=US
+GET /api/v1/channels/{channel_id}
+GET /api/v1/search?q=MrBeast&amp;limit=20</pre></article>
+      <article class="card p-6"><h2 class="text-xl font-bold mb-2">Compare and current stats</h2><p class="text-gray-400 text-sm mb-4">Compare 2–5 catalog IDs. Current stats and history use external sources and can be unavailable.</p>
+        <pre>GET /api/v1/compare?ids=UCX6OQ3DkcsbYNE6H8uQQuVA,UCq-Fj5jknLsUf-MWSy4_brA
+GET /api/youtube/channels/{channel_id}/live
+GET /api/youtube/channels/{channel_id}/history</pre></article>
+    </section>
+
+    <section class="card p-6">
+      <h2 class="text-2xl font-bold mb-3">Data meaning</h2>
+      <ul class="list-disc pl-5 space-y-2 text-gray-400 text-sm">
+        <li>Catalog responses include <code>snapshot_at</code> and <code>data_kind: historical_snapshot</code>. They are not live counts.</li>
+        <li>Rank is relative to the tracked dataset, not every YouTube channel.</li>
+        <li>Public subscriber counts can be rounded; calculated earnings are estimates, never verified income.</li>
+        <li>Public API requests are limited to 300 per minute per IP. HTTP 429 responses include Retry-After.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="bg-[#111] border-t border-[#222] text-gray-400 text-sm px-6 md:px-20 py-8">
+    <div class="grid md:grid-cols-4 gap-8">
+      <!-- Legal -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Legal</h4>
+        <a href="privacy.html" class="block hover:text-pink-400">Privacy Policy</a>
+        <a href="terms.html" class="block hover:text-pink-400">Terms of Service</a>
+      </div>
+
+      <!-- Product -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Product</h4>
+        <a href="#" class="block hover:text-pink-400">Studio System</a>
+        <a href="#" class="block hover:text-pink-400">Browser Extension</a>
+      </div>
+
+      <!-- Platforms -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Platforms</h4>
+        <a href="youtube.html" class="block hover:text-pink-400">YouTube</a>
+        <a href="#" class="block hover:text-pink-400">TikTok</a>
+        <a href="#" class="block hover:text-pink-400">Instagram</a>
+      </div>
+
+      <!-- Social -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Social</h4>
+        <a href="https://discord.gg/vKE43XDqTQ"
+           target="_blank"
+           class="block hover:text-pink-400">Discord</a>
+        <a href="https://www.youtube.com/@HBStatistics"
+           target="_blank"
+           class="block hover:text-pink-400">YouTube</a>
+        <a href="https://x.com/HBStatistics
+           target="_blank"           
+           class="block hover:text-pink-400">Twitter</a>
+      </div>
+    </div>
+
+    <p class="text-center text-gray-500 text-xs mt-8">
+      © 2026 Social Media Stats. All rights reserved.
+    </p>
+  </footer>
+  <script src="legal.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+/* The divider must survive a missing utility stylesheet. */
+body > nav, body > header.border-b {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+nav a.nav-api {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: none;
+  width: 48px;
+  padding: 6px 0;
+  border: 1px solid #be185d;
+  border-radius: 2px;
+  color: #f472b6;
+  font: 600 14px/20px 'Poppins', sans-serif;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+nav a.nav-api:hover { background-color: #1b1b1b; }

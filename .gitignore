@@ -1,0 +1,7 @@
+.env
+data/auth.db
+data/auth.db-journal
+__pycache__/
+*.pyc
+data/*.db-shm
+data/*.db-wal

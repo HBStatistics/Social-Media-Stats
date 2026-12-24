@@ -1,0 +1,42 @@
+
+    body {
+      background:#0a0a0a;
+      color:#f5f5f5;
+      font-family:'Poppins',sans-serif;
+      overflow-x:hidden;
+      transition:background .3s,color .3s;
+    }
+    section{margin-bottom:2.5rem}
+    .card{background:#141414;border:1px solid #1f1f1f;border-radius:12px;transition:.3s}
+    .card:hover{transform:translateY(-4px)}
+    .youtube:hover{box-shadow:0 0 15px #ff0000b3}
+    .tiktok:hover{box-shadow:0 0 15px #00f6ffb3}
+    .twitter:hover{box-shadow:0 0 15px #1da1f2b3}
+    .instagram:hover{box-shadow:0 0 15px #e1306cb3}
+    .bluesky:hover{box-shadow:0 0 15px #00a1fcb3}
+    .facebook:hover{box-shadow:0 0 15px #3b5998b3}
+    .twitch:hover{box-shadow:0 0 15px #9146ffb3}
+    .kick:hover{box-shadow:0 0 15px #53fc18b3}
+    .rumble:hover{box-shadow:0 0 15px #85ff00b3}
+    .threads:hover{box-shadow:0 0 15px #ffffffb3}
+    .linkedin:hover{box-shadow:0 0 15px #0077b5b3}
+    .snapchat:hover{box-shadow:0 0 15px #fffc00b3}
+    .odometer{font-size:1.3rem;font-weight:700;color:#fff}
+
+    /* LIGHT MODE */
+    .light{background:#f9f9f9;color:#111}
+    .light .card{background:#fff;border-color:#ddd}
+    .light nav,.light footer{background:#fefefe;border-color:#e5e5e5}
+    .light .text-gray-300,.light .text-gray-400,.light .text-gray-500{color:#444}
+    .light .social-card{background:#fff;border-color:#ddd}
+    .light .odometer{color:#111}
+    .light #themeToggle{background:#fefefe;border-color:#ddd}
+    .light .brand-monochrome{filter:invert(1)}
+  
+    .legal-content section:last-child{margin-bottom:0}
+    .legal-content p{color:#9ca3af;line-height:1.9}
+    .legal-content h2{font-size:1.25rem;font-weight:600;margin-bottom:.75rem}
+    .light .legal-content p{color:#444}
+    .light .text-white{color:#111}
+    .legal-content.card:hover{transform:none}
+    @media(max-width:480px){nav > div:first-child > a{font-size:.8rem}nav .space-x-3 > :not([hidden]) ~ :not([hidden]){margin-left:.5rem}}
