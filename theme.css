@@ -1,0 +1,131 @@
+/* Shared light palette for every page with the theme toggle. */
+body.light {
+  background-color: #f7f8fa !important;
+  color: #17202b !important;
+}
+
+body.light nav,
+body.light footer {
+  background-color: #ffffff !important;
+  border-color: #d8dee6 !important;
+  color: #17202b;
+}
+
+body.light .card,
+body.light .stat-card,
+body.light .mini-card,
+body.light .pill,
+body.light .badge,
+body.light .rank-chip,
+body.light .channel-summary,
+body.light .chart-wrap,
+body.light .chart-tooltip,
+body.light .hero-banner {
+  background-color: #ffffff !important;
+  border-color: #d8dee6 !important;
+  color: #17202b;
+}
+
+body.light .text-white {
+  color: #17202b !important;
+}
+
+body.light .text-gray-300,
+body.light .text-gray-400,
+body.light .text-gray-500,
+body.light .muted,
+body.light .mini-stat,
+body.light .stat-label {
+  color: #4b5563 !important;
+}
+
+body.light .odometer,
+body.light .stat-value,
+body.light .tbody-cell,
+body.light .weekday {
+  color: #17202b !important;
+}
+
+body.light .pos {
+  color: #047857 !important;
+}
+
+body.light .neg {
+  color: #be123c !important;
+}
+
+body.light .neutral {
+  color: #4b5563 !important;
+}
+
+body.light input,
+body.light textarea,
+body.light select,
+body.light .input,
+body.light .select {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #17202b !important;
+}
+
+body.light input::placeholder,
+body.light textarea::placeholder {
+  color: #64748b !important;
+}
+
+body.light .thead-row {
+  background-color: #e9edf2 !important;
+  border-color: #d8dee6 !important;
+}
+
+body.light .thead-cell {
+  color: #17202b !important;
+}
+
+body.light .tbody-row {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light .tbody-row:nth-child(odd) {
+  background-color: #f3f6f9 !important;
+}
+
+body.light .tbody-row:hover {
+  background-color: #e8edf3 !important;
+}
+
+body.light .chart-reset-zoom,
+body.light .chart-export,
+body.light .add-channel,
+body.light .remove-channel,
+body.light #themeToggle {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #17202b !important;
+}
+
+body.light .chart-reset-zoom {
+  background-color: rgba(255, 255, 255, .96) !important;
+}
+
+body.light .fancy-btn,
+body.light .tab-btn.active {
+  background-color: #e11d48 !important;
+  border-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+body.light pre {
+  background-color: #f1f5f9 !important;
+  border-color: #d8dee6 !important;
+  color: #17202b !important;
+}
+
+body.light nav a.nav-api:hover {
+  background-color: #f1f5f9 !important;
+}
+
+body.light .brand-monochrome {
+  filter: invert(1);
+}

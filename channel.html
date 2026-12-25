@@ -51,6 +51,7 @@
     .badge{display:inline-flex;align-items:center;gap:8px;background:#1a1a1a;border:1px solid #222;border-radius:3px;padding:.4rem .9rem;font-size:.75rem}
     .hero-banner{height:180px;border-radius:4px;background:#151515;border:1px solid #1f1f1f;position:relative;overflow:hidden}
     .hero-banner.has-image:before,.hero-banner.has-image:after{display:none}
+    .banner-refresh{position:absolute;right:12px;bottom:12px;z-index:2}
     .stat-card{background:#121212;border:1px solid #292929;border-radius:4px;padding:16px}
     .stat-label{font-size:.75rem;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em}
     .stat-value{font-size:1.4rem;font-weight:700}
@@ -98,6 +99,7 @@
     .light .mini-card{background:#fff;border-color:#e5e7eb}
   </style>
   <link rel="stylesheet" href="navigation.css">
+  <link rel="stylesheet" href="theme.css?v=1">
 </head>
 
 <body class="flex flex-col min-h-screen leading-relaxed">
@@ -133,7 +135,9 @@
         ⚠️ Social Media Stats is still in Beta
       </div>
     </div>
-    <div id="channelBanner" class="hero-banner mb-6"></div>
+    <div id="channelBanner" class="hero-banner mb-6">
+      <button type="button" id="refreshChannelStats" class="select text-sm banner-refresh">Refresh Stats</button>
+    </div>
     <div class="card p-6 md:p-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="flex items-center gap-4">
@@ -1300,6 +1304,9 @@
         if (!resolvedHandle) channelSubhead.textContent = 'Unable to load channel data.';
       }
     };
+
+    const refreshChannelStats = document.getElementById('refreshChannelStats');
+    refreshChannelStats.addEventListener('click', () => window.location.reload());
 
     const scheduleMidnightESTRefresh = () => {
       const now = new Date();
