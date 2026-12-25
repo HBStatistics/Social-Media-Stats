@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="local-page-stability.js"></script>
+  <script src="api-config.js?v=20261225-public-api-2245"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Compare YouTube Channels - Social Media Stats</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png"
+        href="https://yt3.ggpht.com/6lkWihxgCBYVkxdzFdKlAnEQfVhHL9BxcMzeUORTzBepIZ6YzUTYWQXCJ_s-86YQHMLJQb0IrA=s600-c-k-c0x00ffffff-no-rj-rp-mo">
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Odometer -->
+  <script src="https://cdn.jsdelivr.net/npm/odometer@0.4.8/odometer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <!-- Official Chart.js chart engine -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- Official Chart.js zoom/pan plugin dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js"></script>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/odometer@0.4.8/themes/odometer-theme-default.css">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background:#0a0a0a;
+      color:#f5f5f5;
+      font-family:'Poppins',sans-serif;
+      overflow-x:hidden;
+    }
+    section{margin-bottom:2.5rem}
+    .card{background:#141414;border:1px solid #292929;border-radius:4px}
+    .pill{display:inline-block;background:#1a1a1a;border:1px solid #222;border-radius:3px;padding:.25rem .65rem;font-size:.7rem}
+    .select{background:#151515;border:1px solid #333;border-radius:4px;color:#fff;padding:.55rem .8rem}
+    .thead-row{background:#8b1d1d}
+    .thead-cell{padding:12px 10px;text-align:left;font-weight:600;color:#f9fafb}
+    .tbody-row{border-bottom:1px solid #202326;background:#1b1e1f}
+    .tbody-row:nth-child(odd){background:#262a2c}
+    .tbody-row:hover{background:#303538}
+    .tbody-cell{padding:10px 12px;white-space:nowrap}
+    .date-cell{display:flex;align-items:center;gap:18px}
+    .weekday{width:32px;text-align:right;color:#f3f4f6}
+    .cell-right{text-align:right}
+    .pos{color:#34d399;font-weight:600}
+    .neg{color:#fb7185;font-weight:600}
+    .neutral{color:#9ca3af;font-weight:600}
+    .muted{color:#9ca3af}
+    .avatar{width:96px;height:96px;border-radius:4px;object-fit:cover}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:#1a1a1a;border:1px solid #222;border-radius:3px;padding:.4rem .9rem;font-size:.75rem}
+    .hero-banner{height:180px;border-radius:4px;background:#151515;border:1px solid #1f1f1f;position:relative;overflow:hidden}
+    .hero-banner.has-image:before,.hero-banner.has-image:after{display:none}
+    .stat-card{background:#121212;border:1px solid #292929;border-radius:4px;padding:16px}
+    .stat-label{font-size:.75rem;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em}
+    .stat-value{font-size:1.4rem;font-weight:700}
+    .rank-chip{display:inline-flex;align-items:center;gap:6px;background:#1a1a1a;border:1px solid #222;border-radius:3px;padding:.35rem .6rem;font-size:.75rem}
+    .chart-wrap{height:300px;background:#1b1f20;border-radius:6px}
+    .light .chart-wrap{background:#e5e7eb}
+    .light .tab-btn{background:#fff;border-color:#ddd;color:#111}
+    .light .odometer{color:#111}
+    .light .mini-card{background:#fff;border-color:#e5e7eb}
+
+    .comparison-input { width:100%; }
+    #channelCards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .channel-summary { display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px solid #292929; min-width:0; }
+    .channel-summary:nth-child(odd) { border-right:1px solid #292929; }
+    @media (max-width:850px) { #channelCards { grid-template-columns:1fr; } .channel-summary:nth-child(odd) { border-right:0; } }
+    #addChannelSlot .add-channel { min-height:43px; width:100%; }
+    .channel-summary img { width:56px; height:56px; border-radius:0; object-fit:cover; flex-shrink:0; }
+    .channel-summary .identity { min-width:0; }
+    .channel-summary .identity a { font-size:1.1rem; font-weight:600; }
+    .channel-summary .identity p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .channel-summary .summary-stats { margin-left:auto; text-align:right; flex-shrink:0; font-size:.9rem; }
+    .channel-summary .summary-stats span { display:block; }
+    .channel-input-row { display:flex; align-items:center; gap:8px; }
+    .channel-input-row input { flex:1; min-width:0; }
+    .remove-channel { background:transparent; color:#ddd; border:1px solid #444; padding:8px 12px; border-radius:3px; }
+    .add-channel { background:transparent; color:inherit; border:1px solid #555; padding:9px 14px; border-radius:3px; }
+    .comparison-table { min-width:680px; }
+    .comparison-table th:not(:first-child), .comparison-table td:not(:first-child) { min-width:170px; }
+    .light .channel-summary { border-color:#ddd; }
+
+    .chart-export {
+      background: transparent;
+      color: inherit;
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 5px 9px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chart-export:hover { border-color: #ef5147; }
+    .light .chart-export { border-color: #b7b7b7; }
+    .light .chart-export:hover { border-color: #ef5147; }
+    .compare-chart {
+      height: 360px;
+      background: transparent;
+      border-radius: 0;
+      position: relative;
+    }
+    .compare-chart canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .chart-reset-zoom {
+      position:absolute;
+      top:8px;
+      right:8px;
+      z-index:2;
+      background:rgba(20,20,20,.9);
+      color:#f5f5f5;
+      border:1px solid #555;
+      border-radius:3px;
+      padding:5px 9px;
+      font:inherit;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .chart-reset-zoom:hover { border-color:#ef5147; }
+    .light .chart-reset-zoom { background:rgba(255,255,255,.92);color:#111;border-color:#aaa; }
+    .comparison-link { color:#f9a8d4; }
+    .comparison-link:hover { text-decoration:underline; }
+    .light .comparison-link { color:#be123c; }
+    .light .stat-label { color:#555; }
+    .light .tbody-cell { color:#111; }
+  </style>
+  <link rel="stylesheet" href="navigation.css">
+  <link rel="stylesheet" href="theme.css?v=1">
+</head>
+<body class="flex flex-col min-h-screen leading-relaxed">
+  <!-- NAVBAR -->
+  <nav class="flex justify-between items-center bg-[#111] border-b border-[#222] px-4 md:px-10 py-3 relative text-[15px] transition">
+    <div class="flex items-center space-x-3 text-gray-300">
+      <img src="https://yt3.ggpht.com/6lkWihxgCBYVkxdzFdKlAnEQfVhHL9BxcMzeUORTzBepIZ6YzUTYWQXCJ_s-86YQHMLJQb0IrA=s600-c-k-c0x00ffffff-no-rj-rp-mo"
+           alt="Social Media Stats Logo" class="w-9 h-9 rounded-full">
+      <h1 class="text-lg font-semibold">
+        <span class="text-white">Social</span><span class="text-pink-500"> Media Stats</span>
+      </h1>
+
+      <div class="hidden md:flex items-center space-x-5 ml-4">
+        <a href="index.html" class="hover:text-pink-400">Home</a>
+        <a href="youtube.html" class="hover:text-pink-400">YouTube</a>
+        <a href="compare.html" class="hover:text-pink-400">Compare</a>
+        <a href="api.html" class="nav-api">API</a>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <button id="themeToggle"
+              class="w-9 h-9 flex items-center justify-center rounded-md bg-[#1a1a1a] border border-[#333] hover:bg-[#222] transition text-lg">
+        🌙
+      </button>
+    </div>
+  </nav>
+
+
+  <main class="px-4 md:px-10 pb-12 mt-8 flex-1">
+    <section class="mb-8">
+      <h1 class="text-3xl font-bold mb-2">Compare YouTube Channels</h1>
+      <p class="muted text-sm">Channel statistics and historical performance.</p>
+    </section>
+
+    <section class="card p-6 md:p-8 mb-8">
+      <form id="compareForm">
+        <div id="channelInputs" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mb-3">
+          <label class="text-sm">Channel 1
+            <div class="channel-input-row mt-2"><input class="select comparison-input channel-query" placeholder="Channel name or ID" required></div>
+          </label>
+          <label class="text-sm">Channel 2
+            <div class="channel-input-row mt-2"><input class="select comparison-input channel-query" placeholder="Channel name or ID" required></div>
+          </label>
+          <div id="addChannelSlot" class="flex items-end"><button type="button" id="addChannel" class="add-channel">+ Add Channel</button></div>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button class="tab-btn active" type="submit">Compare Channels</button>
+        </div>
+      </form>
+      <p id="status" class="muted text-sm mt-4" role="status" aria-live="polite">Enter at least two channels to compare.</p>
+    </section>
+
+    <div id="results" class="hidden">
+      <section class="card mb-8" id="channelCards"></section>
+
+      <section class="card p-6 md:p-8 mb-8">
+        <h2 class="text-xl font-bold mb-4">Channel Statistics</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full comparison-table">
+            <thead><tr class="thead-row" id="overviewHead"><th class="thead-cell">Metric</th></tr></thead>
+            <tbody id="overviewBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card p-6 md:p-8 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold">Historical Channel Metrics</h2>
+            <p class="muted text-xs mt-1">Drag across a graph to select and zoom into a time range.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="rangeSelect" class="muted text-sm">Range</label>
+            <select id="rangeSelect" class="select text-sm">
+              <option value="14">Last 14 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="90">Last 90 Days</option>
+              <option value="365" selected>Last Year</option>
+              <option value="all">All Time</option>
+            </select>
+            <label for="linearEstimation" class="flex items-center gap-2 text-sm" style="cursor:pointer;white-space:nowrap">
+              <input type="checkbox" id="linearEstimation" />
+              Linear Estimation (after 09/17/2019)
+            </label>
+            <label for="fillZeroViews" class="flex items-center gap-2 text-sm" style="cursor:pointer;white-space:nowrap">
+              <input type="checkbox" id="fillZeroViews" />
+              Fill Zero View Gains
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">Subscriber History</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="subsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="subsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="subsChart"></div>
+
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">View History</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="viewsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="viewsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="viewsChart"></div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <section class="card p-6 md:p-8 mb-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">Daily Subscriber Gains</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="subGainsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="subGainsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="subGainsChart"></div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">Daily View Gains</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="viewGainsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="viewGainsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="viewGainsChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-6 md:p-8 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-xl font-bold">Future Projections</h2>
+          <span class="muted text-sm">Next 5 Years</span>
+        </div>
+        <p id="projectionNote" class="muted text-sm mb-4"></p>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">Projected Subscribers</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="projectedSubsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="projectedSubsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="projectedSubsChart"></div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-semibold">Projected Views</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="chart-export" data-chart="projectedViewsChart" data-orientation="horizontal">Horizontal CSV</button>
+                <button type="button" class="chart-export" data-chart="projectedViewsChart" data-orientation="vertical">Vertical CSV</button>
+              </div>
+            </div>
+            <div class="chart-wrap interactive-chart compare-chart" id="projectedViewsChart"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <!-- FOOTER -->
+  <footer class="bg-[#111] border-t border-[#222] text-gray-400 text-sm px-6 md:px-20 py-8">
+    <div class="grid md:grid-cols-4 gap-8">
+      <!-- Legal -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Legal</h4>
+        <a href="privacy.html" class="block hover:text-pink-400">Privacy Policy</a>
+        <a href="terms.html" class="block hover:text-pink-400">Terms of Service</a>
+      </div>
+
+      <!-- Product -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Product</h4>
+        <a href="#" class="block hover:text-pink-400">Studio System</a>
+        <a href="#" class="block hover:text-pink-400">Browser Extension</a>
+      </div>
+
+      <!-- Platforms -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Platforms</h4>
+        <a href="#" class="block hover:text-pink-400">YouTube</a>
+        <a href="#" class="block hover:text-pink-400">TikTok</a>
+        <a href="#" class="block hover:text-pink-400">Instagram</a>
+      </div>
+
+      <!-- Social -->
+      <div>
+        <h4 class="text-white font-semibold mb-2">Social</h4>
+        <a href="https://discord.gg/yuJDmW2BWK"
+           target="_blank"
+           class="block hover:text-pink-400">Discord</a>
+        <a href="https://www.youtube.com/@HBStatistics"
+           target="_blank"
+           class="block hover:text-pink-400">YouTube</a>
+        <a href="https://x.com/HBStatistics"
+           target="_blank"
+           class="block hover:text-pink-400">Twitter</a>
+      </div>
+    </div>
+
+    <p class="text-center text-gray-500 text-xs mt-8">
+      © 2026 Social Media Stats. All rights reserved.
+    </p>
+  </footer>
+
+  <script src="channel-artwork.js?v=4"></script>
+  <script>
+const apiOrigin = window.SOCIAL_STATS_API_ORIGIN || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8000' : location.origin);
+
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => n == null || !Number.isFinite(Number(n)) ? 'N/A' : Number(n).toLocaleString('en-US');
+const compact = n => n == null ? 'N/A' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+const delta = n => n == null ? 'N/A' : `<span class="${n > 0 ? 'pos' : n < 0 ? 'neg' : 'neutral'}">${n > 0 ? '+' : ''}${fmt(n)}</span>`;
+const get = async (url, options) => { const response = await fetch(url, options); if (!response.ok) throw Error(`HTTP ${response.status}: ${String(url).includes('/history') ? 'Historical API' : 'Channel API'}`); return response.json() };
+async function resolve(query) { const url = /^UC[\w-]{22}$/.test(query) ? `${apiOrigin}/api/v1/channels/${encodeURIComponent(query)}` : `${apiOrigin}/api/v1/search?q=${encodeURIComponent(query)}&limit=1`; const data = await get(url); const item = data.items ? data.items[0] : data; if (!item?.id) throw Error(`Channel not found: ${query}`); return item }
+async function historyFor(id) {
+    const url = new URL(`${apiOrigin}/api/youtube/channels/${encodeURIComponent(id)}/history`);
+    url.searchParams.set('start_date', '2005-04-01');
+    url.searchParams.set('end_date', new Date().toISOString().slice(0, 10));
+    const payload = await get(url, { cache: 'no-store' });
+    let lastVideos = null;
+    const rows = (payload.history || []).map(item => {
+        if (item.videos != null && Number.isFinite(Number(item.videos))) lastVideos = Number(item.videos);
+        const counter = value => value == null || value === '' || !Number.isFinite(Number(value))
+            ? null : Number(value);
+        return {
+            date: String(item.date || '').slice(0, 10),
+            subs: counter(item.subscribers),
+            views: counter(item.views),
+            videos: lastVideos
+        };
+    }).filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+        && (row.subs != null || row.views != null));
+    const byDate = new Map();
+    for (const row of rows) {
+        const previous = byDate.get(row.date);
+        byDate.set(row.date, previous ? {
+            date: row.date,
+            subs: row.subs ?? previous.subs,
+            views: row.views ?? previous.views,
+            videos: row.videos ?? previous.videos
+        } : row);
+    }
+    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+let channels = [];
+let histories = [];
+// Channel-specific colors stay the same regardless of comparison order.
+// Prefer a valid channel color returned by the API; known channels have explicit brand colors.
+const channelBrandColors = {
+    'UCX6OQ3DkcsbYNE6H8uQQuVA': '#00BCEB', // MrBeast
+    'UCq-Fj5jknLsUf-MWSy4_brA': '#E62117', // T-Series
+    'UCbCmjCuTUZos6Inko4u57UQ': '#72C947' // Cocomelon
+};
+const fallbackColors = ['#F59E0B', '#A78BFA', '#22D3EE', '#F472B6', '#34D399', '#60A5FA', '#EAB308'];
+function channelColor(channel) {
+    const apiColor = channel.brandColor || channel.brand_color || channel.color;
+    if (typeof apiColor === 'string' && /^#[0-9a-f]{6}$/i.test(apiColor)) return apiColor;
+    if (channelBrandColors[channel.id]) return channelBrandColors[channel.id];
+    let hash = 0;
+    for (const char of channel.id) hash = ((hash * 31) + char.charCodeAt(0)) >>> 0;
+    return fallbackColors[hash % fallbackColors.length];
+}
+const MAX_CHANNELS = 8;
+const $ = id => document.getElementById(id);
+
+function tableRow(label, values) {
+    return `<tr class="tbody-row"><td class="tbody-cell">${escapeHtml(label)}</td>${values.map(value => `<td class="tbody-cell cell-right">${value}</td>`).join('')}</tr>`;
+}
+
+function renderCards() {
+    $('channelCards').innerHTML = channels.map((c, i) => {
+        const avatar = SMSArtwork.url(c.id, `${apiOrigin}/api/youtube`);
+        const handle = c.handle || c.customUrl || c.snippet?.customUrl || '';
+        const validAvatar = !!avatar;
+        return `<div class="channel-summary" style="border-left:3px solid ${channelColor(c)}">
+            ${validAvatar ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(c.name || 'Channel')} logo" loading="lazy" data-artwork-id="${escapeHtml(c.id)}" onerror="SMSArtwork.failed(this)">` : `<div style="width:56px;height:56px;flex-shrink:0;background:#252525;border-radius:50%"></div>`}
+            <div class="identity">
+                <a class="channel-link" href="channel.html?channel_id=${encodeURIComponent(c.id)}">${escapeHtml(c.name || c.id)}</a>
+                <p class="muted text-sm">${escapeHtml(handle ? (String(handle).startsWith('@') ? handle : '@' + String(handle).replace(/^@/, '')) : c.id)}</p>
+            </div>
+            <div class="summary-stats"><span>${compact(c.subscribers)} subscribers</span><span class="muted">${compact(c.views)} views</span></div>
+        </div>`;
+    }).join('');
+
+    for (const id of ['overviewHead']) {
+        $(id).innerHTML = '<th class="thead-cell">Metric</th>' + channels.map(c =>
+            `<th class="thead-cell cell-right">${escapeHtml(c.name || c.id)}</th>`
+        ).join('');
+    }
+    $('overviewBody').innerHTML = [
+        tableRow('Subscribers', channels.map(c => fmt(c.subscribers))),
+        tableRow('Total Views', channels.map(c => fmt(c.views))),
+        tableRow('Videos', channels.map(c => fmt(c.videos))),
+        tableRow('Subscriber Rank', channels.map(c => c.rank ? '#' + fmt(c.rank) : 'N/A')),
+        tableRow('Country', channels.map(c => escapeHtml(c.country || 'Unknown')))
+    ].join('');
+}
+
+function addChannelInput(value = '') {
+    const container = $('channelInputs');
+    if (container.querySelectorAll('label').length >= MAX_CHANNELS) return;
+    const label = document.createElement('label');
+    label.className = 'text-sm';
+    label.innerHTML = `<span class="channel-input-label"></span><div class="channel-input-row mt-2"><input class="select comparison-input channel-query" placeholder="Channel name or ID" required><button class="remove-channel" type="button" aria-label="Remove channel">Remove</button></div>`;
+    label.querySelector('input').value = value;
+    label.querySelector('button').addEventListener('click', () => {
+        label.remove();
+        updateInputLabels();
+    });
+    container.insertBefore(label, $('addChannelSlot'));
+    updateInputLabels();
+}
+
+function updateInputLabels() {
+    [...$('channelInputs').querySelectorAll('label')].forEach((label, index) => {
+        const span = label.querySelector('.channel-input-label');
+        if (span) span.textContent = `Channel ${index + 1}`;
+        else label.firstChild.textContent = `Channel ${index + 1}`;
+    });
+    $('addChannel').disabled = $('channelInputs').querySelectorAll('label').length >= MAX_CHANNELS;
+}
+
+async function enrichMetadata(channel) {
+    // Reuse the same live metadata endpoint as SMS channel.html.
+    if (channel.avatar || channel.logo_url || channel.thumbnail_url) {
+        if (channel.handle || channel.customUrl) return channel;
+    }
+    try {
+        const live = await get(`${apiOrigin}/api/youtube/channels/${encodeURIComponent(channel.id)}/live`);
+        const data = live.data || live;
+        const info = data.channel || data;
+        return {
+            ...channel,
+            avatar: channel.avatar || channel.logo_url || info.avatar || info.logo_url || info.channel_logo_url || info.snippet?.thumbnails?.high?.url,
+            handle: channel.handle || info.handle || info.snippet?.customUrl || null,
+            videos: channel.videos ?? info.videos ?? null
+        };
+    } catch {
+        return channel;
+    }
+}
+
+const MS_PER_DAY = 86400000;
+
+function linearEstimateHistory(rows, estimateRoundedSubscribers = false) {
+    if (!Array.isArray(rows) || rows.length < 2) return rows || [];
+
+    // Keep endpoint observations intact and estimate the dates between them.
+    const expanded = [ { ...rows[0] } ];
+    for (let i = 1; i < rows.length; i++) {
+        const before = rows[i - 1];
+        const after = rows[i];
+        const start = Date.parse(`${before.date}T00:00:00Z`);
+        const end = Date.parse(`${after.date}T00:00:00Z`);
+        const days = Math.round((end - start) / MS_PER_DAY);
+
+        if (Number.isFinite(days) && days > 1) {
+            for (let d = 1; d < days; d++) {
+                const date = new Date(start + d * MS_PER_DAY).toISOString().slice(0, 10);
+                const fraction = d / days;
+                const row = { date };
+                for (const key of ['subs', 'views', 'videos']) {
+                    row[key] = Number.isFinite(before[key]) && Number.isFinite(after[key])
+                        ? Math.round(before[key] + (after[key] - before[key]) * fraction)
+                        : null;
+                }
+                expanded.push(row);
+            }
+        }
+        expanded.push({ ...after });
+    }
+
+    if (estimateRoundedSubscribers) {
+        let anchorStart = -1;
+        for (let i = 0; i < expanded.length; i++) {
+            const current = expanded[i];
+            if (current.date < '2019-09-17' || !Number.isFinite(current.subs)) continue;
+            if (anchorStart === -1) { anchorStart = i; continue; }
+            if (current.subs === expanded[anchorStart].subs) continue;
+
+            const start = expanded[anchorStart];
+            const end = current;
+            const startTime = Date.parse(`${start.date}T00:00:00Z`);
+            const duration = Date.parse(`${end.date}T00:00:00Z`) - startTime;
+            if (duration > 0) {
+                for (let j = anchorStart + 1; j < i; j++) {
+                    const elapsed = Date.parse(`${expanded[j].date}T00:00:00Z`) - startTime;
+                    expanded[j].subs = Math.round(start.subs + (end.subs - start.subs) * elapsed / duration);
+                }
+            }
+            anchorStart = i;
+        }
+    }
+    const estimatedValues = Object.fromEntries(['subs', 'views', 'videos'].map(key =>
+        [key, estimateMetricOnDates(expanded, expanded.map(row => row.date), key)]));
+    return expanded.map((row, index) => ({
+        ...row,
+        subs: estimatedValues.subs[index],
+        views: estimatedValues.views[index],
+        videos: estimatedValues.videos[index]
+    }));
+}
+
+function interpolateViewTotals(totals, gains) {
+    const result = totals.slice();
+    const firstPositive = totals.findIndex(value => Number.isFinite(value) && value > 0);
+    const isFlatGain = i => i > firstPositive && i > 0 && Number.isFinite(totals[i])
+      && Number.isFinite(totals[i - 1]) && (gains[i] === 0 || totals[i] === totals[i - 1]);
+    let i = Math.max(1, firstPositive + 1);
+    while (i < totals.length) {
+      if (!isFlatGain(i)) { i++; continue; }
+      const start = i - 1;
+      let end = i + 1;
+      while (end < totals.length && isFlatGain(end)) end++;
+      if (end < totals.length && Number.isFinite(totals[start]) && Number.isFinite(totals[end])) {
+        const span = end - start;
+        const weights = Array.from({ length: span }, (_, step) =>
+          1 + 0.2 * Math.sin((2 * Math.PI * (step + 0.5)) / span));
+        const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+        const totalChange = totals[end] - totals[start];
+        let accumulated = 0;
+        for (let k = i; k < end; k++) {
+          accumulated += weights[k - start - 1];
+          result[k] = Math.round(totals[start] + totalChange * accumulated / weightTotal);
+        }
+      }
+      i = end;
+    }
+    return result;
+}
+
+function fillZeroViewHistory(rows) {
+    const totals = rows.map(row => row.views);
+    const gains = totals.map((value, index) => index ? value - totals[index - 1] : 0);
+    const estimated = interpolateViewTotals(totals, gains);
+    return rows.map((row, index) => ({ ...row, views: estimated[index] }));
+}
+
+function selected(applyViewFill = false) {
+    const range = $('rangeSelect').value;
+    const cutoff = range === 'all'
+        ? '0000-00-00'
+        : new Date(Date.now() - (Number(range) - 1) * MS_PER_DAY).toISOString().slice(0, 10);
+    return histories.map(rows => {
+        const source = linearEstimateHistory(rows, $('linearEstimation').checked);
+        const displayed = applyViewFill && $('fillZeroViews').checked
+          ? fillZeroViewHistory(source) : source;
+        return displayed.filter(row => row.date >= cutoff);
+    });
+}
+
+function estimateMetricOnDates(rows, dates, key) {
+    const anchors = rows.filter(row => Number.isFinite(row[key]))
+        .map(row => ({ time: Date.parse(`${row.date}T00:00:00Z`), value: row[key] }))
+        .filter(anchor => Number.isFinite(anchor.time));
+    if (!anchors.length) return dates.map(() => null);
+
+    let nextIndex = 0;
+    return dates.map(date => {
+        const target = Date.parse(`${date}T00:00:00Z`);
+        while (nextIndex < anchors.length && anchors[nextIndex].time < target) nextIndex++;
+        const next = anchors[nextIndex] || null;
+        const previous = anchors[nextIndex - 1] || null;
+        if (next?.time === target) return next.value;
+        if (previous && next) {
+            const fraction = (target - previous.time) / (next.time - previous.time);
+            return Math.max(0, Math.round(previous.value + (next.value - previous.value) * fraction));
+        }
+        if (previous) {
+            const earlier = anchors[nextIndex - 2];
+            if (!earlier) return previous.value;
+            const days = (target - previous.time) / MS_PER_DAY;
+            const rate = (previous.value - earlier.value) / ((previous.time - earlier.time) / MS_PER_DAY);
+            return Math.max(0, Math.round(previous.value + rate * days));
+        }
+        const later = anchors[nextIndex + 1];
+        if (!next || !later) return next?.value ?? null;
+        const days = (target - next.time) / MS_PER_DAY;
+        const rate = (later.value - next.value) / ((later.time - next.time) / MS_PER_DAY);
+        return Math.max(0, Math.round(next.value + rate * days));
+    });
+}
+
+// Official Chart.js line charts, using the historical observations already loaded by SMS.
+const comparisonCharts = new Map();
+
+const zoomPluginOptions = () => ({
+    zoom: {
+        drag: {
+            enabled: true,
+            backgroundColor: 'rgba(128, 128, 128, 0.25)',
+            borderColor: 'rgba(160, 160, 160, 0.65)',
+            borderWidth: 1,
+            threshold: 10
+        },
+        mode: 'x',
+        onZoomComplete({ chart }) {
+            const resetButton = chart.canvas.parentElement.querySelector('.chart-reset-zoom');
+            if (resetButton) resetButton.hidden = false;
+        }
+    }
+});
+
+function attachResetZoom(container, chart) {
+    const resetButton = document.createElement('button');
+    resetButton.type = 'button';
+    resetButton.className = 'chart-reset-zoom';
+    resetButton.textContent = 'Reset Zoom';
+    resetButton.hidden = true;
+    resetButton.addEventListener('click', () => {
+        chart.resetZoom();
+        resetButton.hidden = true;
+    });
+    container.appendChild(resetButton);
+}
+
+function makeChart(id, key, sets) {
+    const container = $(id);
+    const previous = comparisonCharts.get(id);
+
+    if (previous) {
+        previous.destroy();
+        comparisonCharts.delete(id);
+    }
+
+    container.replaceChildren();
+
+    const allDates = [...new Set(
+        sets.flatMap(rows => rows.map(row => row.date))
+    )].sort();
+
+    if (!allDates.length) {
+        container.textContent = 'No historical data available';
+        container.classList.add('muted');
+        return;
+    }
+
+    if (typeof Chart === 'undefined') {
+        container.textContent = 'Chart.js failed to load.';
+        container.classList.add('muted');
+        return;
+    }
+
+    container.classList.remove('muted');
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-label', key + ' comparison');
+    canvas.setAttribute('role', 'img');
+    container.appendChild(canvas);
+
+    const datasets = sets.map((rows, index) => {
+        const isGain = key === 'subGain' || key === 'viewGain';
+        const totalKey = key === 'subGain' ? 'subs' : key === 'viewGain' ? 'views' : key;
+        const totals = estimateMetricOnDates(rows, allDates, totalKey);
+        const data = isGain ? totals.map((value, i) => {
+            if (i === 0 || value == null || totals[i - 1] == null) return null;
+            const days = (Date.parse(`${allDates[i]}T00:00:00Z`) - Date.parse(`${allDates[i - 1]}T00:00:00Z`)) / MS_PER_DAY;
+            return days > 0 ? (value - totals[i - 1]) / days : null;
+        }) : totals;
+
+        return {
+            label: channels[index].name || channels[index].id,
+            data,
+            borderColor: channelColor(channels[index]),
+            backgroundColor: channelColor(channels[index]),
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointHitRadius: 12,
+            tension: 0,
+            fill: false,
+            spanGaps: key === 'subs' || key === 'subGain'
+        };
+    });
+
+    const isLight = document.body.classList.contains('light');
+    const axisColor = isLight ? '#52525b' : '#a1a1aa';
+    const gridColor = isLight ? '#e4e4e7' : '#303030';
+
+    const chart = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: allDates,
+            datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: {
+                        color: axisColor,
+                        boxWidth: 20,
+                        boxHeight: 2,
+                        padding: 18
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label(context) {
+                            if (context.parsed.y == null) return '';
+                            return `${context.dataset.label}: ${fmt(context.parsed.y)}`;
+                        }
+                    }
+                },
+                zoom: zoomPluginOptions()
+            },
+            scales: {
+                x: {
+                    type: 'category',
+                    ticks: {
+                        color: axisColor,
+                        maxTicksLimit: 9,
+                        maxRotation: 0,
+                        autoSkip: true
+                    },
+                    grid: { color: gridColor },
+                    border: { color: gridColor }
+                },
+                y: {
+                    ticks: {
+                        color: axisColor,
+                        maxTicksLimit: 7,
+                        callback(value) { return compact(value); }
+                    },
+                    grid: { color: gridColor },
+                    border: { color: gridColor }
+                }
+            }
+        }
+    });
+
+    comparisonCharts.set(id, chart);
+    attachResetZoom(container, chart);
+}
+
+// Export the exact values plotted in each Chart.js graph.
+function csvEscape(value) {
+    const text = String(value ?? '');
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+function exportChartData(chartId, orientation) {
+    const chart = comparisonCharts.get(chartId);
+    if (!chart || !chart.data.labels?.length) return;
+
+    const dates = chart.data.labels;
+    const datasets = chart.data.datasets;
+    let rows;
+
+    if (orientation === 'horizontal') {
+        rows = [
+            ['Metric', ...dates],
+            ...datasets.map(dataset => [dataset.label, ...dataset.data.map(value => value ?? '')])
+        ];
+    } else {
+        rows = [
+            ['Date', ...datasets.map(dataset => dataset.label)],
+            ...dates.map((date, index) => [
+                date,
+                ...datasets.map(dataset => dataset.data[index] ?? '')
+            ])
+        ];
+    }
+
+    const csv = '\uFEFF' + rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `SMS_${chartId}_${orientation}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll('.chart-export').forEach(button => {
+    button.addEventListener('click', () => {
+        exportChartData(button.dataset.chart, button.dataset.orientation);
+    });
+});
+
+// Projection averages use the latest 30 calendar days of SCTools observations,
+// not the selected historical chart range. Averages are calculated per elapsed day.
+function recentAverage(rows, key) {
+    if (rows.length < 2) return null;
+
+    const last = rows.at(-1);
+    const lastTime = Date.parse(`${last.date}T00:00:00Z`);
+    const cutoff = lastTime - 30 * 86400000;
+    const recent = rows.filter(row =>
+        Date.parse(`${row.date}T00:00:00Z`) >= cutoff
+    );
+
+    if (recent.length < 2) return null;
+
+    const first = recent[0];
+    const elapsed = (lastTime - Date.parse(`${first.date}T00:00:00Z`)) / 86400000;
+    return elapsed > 0 ? (last[key] - first[key]) / elapsed : null;
+}
+
+function renderProjection() {
+    // Five calendar years from the latest recorded date for each channel.
+    const projectionYears = 5;
+    const estimatedHistories = histories.map(rows => linearEstimateHistory(rows, $('linearEstimation').checked));
+    const averages = estimatedHistories.map(rows => ({
+        subs: recentAverage(rows, 'subs'),
+        views: recentAverage(rows, 'views')
+    }));
+
+    const makeProjection = (id, key) => {
+        const container = $(id);
+        const previous = comparisonCharts.get(id);
+        if (previous) {
+            previous.destroy();
+            comparisonCharts.delete(id);
+        }
+        container.replaceChildren();
+
+        if (typeof Chart === 'undefined') {
+            container.textContent = 'Chart.js failed to load.';
+            return;
+        }
+
+        const valid = estimatedHistories.some((rows, index) =>
+            rows.length && averages[index][key] !== null
+        );
+        if (!valid) {
+            container.textContent = 'Not enough recent historical data for projections.';
+            container.classList.add('muted');
+            return;
+        }
+        container.classList.remove('muted');
+
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `Projected ${key} comparison`);
+        container.appendChild(canvas);
+
+        // Each channel starts on its latest available API observation date.
+        const dates = new Set();
+        const datasets = estimatedHistories.map((rows, index) => {
+            const last = rows.at(-1);
+            const average = averages[index][key];
+            if (!last || average === null) return null;
+
+            const start = Date.parse(`${last.date}T00:00:00Z`);
+            const data = [];
+            const end = new Date(start);
+            end.setUTCFullYear(end.getUTCFullYear() + projectionYears);
+            const horizon = Math.round((end.getTime() - start) / 86400000);
+            for (let day = 0; day <= horizon; day++) {
+                const date = new Date(start + day * 86400000)
+                    .toISOString().slice(0, 10);
+                dates.add(date);
+                data.push({ date, value: Math.max(0, Math.round(last[key] + average * day)) });
+            }
+            return { index, data };
+        }).filter(Boolean);
+
+        const labels = [...dates].sort();
+        const chartDatasets = datasets.map(({ index, data }) => {
+            const byDate = new Map(data.map(point => [point.date, point.value]));
+            return {
+                label: `${channels[index].name || channels[index].id} (projection)`,
+                data: labels.map(date => byDate.get(date) ?? null),
+                borderColor: channelColor(channels[index]),
+                backgroundColor: channelColor(channels[index]),
+                borderDash: [],
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                tension: 0,
+                spanGaps: false,
+                fill: false
+            };
+        });
+
+        const light = document.body.classList.contains('light');
+        const axisColor = light ? '#52525b' : '#a1a1aa';
+        const gridColor = light ? '#e4e4e7' : '#303030';
+        const chart = new Chart(canvas, {
+            type: 'line',
+            data: { labels, datasets: chartDatasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: axisColor, boxWidth: 20, padding: 18 }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label(context) {
+                                return `${context.dataset.label}: ${fmt(context.parsed.y)}`;
+                            }
+                        }
+                    },
+                    zoom: zoomPluginOptions()
+                },
+                scales: {
+                    x: {
+                        ticks: { color: axisColor, maxTicksLimit: 9, maxRotation: 0 },
+                        grid: { color: gridColor }
+                    },
+                    y: {
+                        ticks: {
+                            color: axisColor,
+                            maxTicksLimit: 7,
+                            callback(value) { return compact(value); }
+                        },
+                        grid: { color: gridColor }
+                    }
+                }
+            }
+        });
+        comparisonCharts.set(id, chart);
+        attachResetZoom(container, chart);
+    };
+
+    makeProjection('projectedSubsChart', 'subs');
+    makeProjection('projectedViewsChart', 'views');
+    $('projectionNote').textContent =
+        'Five-year linear projections based on the latest 30 days of available historical API data.';
+}
+
+function render() {
+    if (channels.length < 2) return;
+
+    const sets = selected(false);
+    const viewSets = selected(true);
+    makeChart('subsChart', 'subs', sets);
+    makeChart('viewsChart', 'views', viewSets);
+    makeChart('subGainsChart', 'subGain', sets);
+    makeChart('viewGainsChart', 'viewGain', viewSets);
+    renderProjection();
+
+    const change = (rows, key) => rows.length > 1
+        ? rows.at(-1)[key] - rows[0][key]
+        : null;
+    const pct = (rows, key) => rows.length > 1 && rows[0][key] > 0
+        ? 100 * change(rows, key) / rows[0][key]
+        : null;
+    const pctFmt = value => value == null
+        ? 'N/A'
+        : `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
+    const metric = (label, fn) => tableRow(label, sets.map(fn));
+    const averageDaily = (rows, key) => {
+        if (rows.length < 2) return 'N/A';
+        const days = (Date.parse(rows.at(-1).date) - Date.parse(rows[0].date)) / 86400000;
+        return days > 0 ? delta(Math.round(change(rows, key) / days)) : 'N/A';
+    };
+}
+
+let comparisonRefreshPromise = null;
+
+async function refreshComparisonData({ announce = false } = {}) {
+    if (channels.length < 2) return [];
+    if (comparisonRefreshPromise) return comparisonRefreshPromise;
+
+    comparisonRefreshPromise = (async () => {
+        const outcomes = await Promise.allSettled(channels.map(channel => historyFor(channel.id)));
+        histories = outcomes.map(result => result.status === 'fulfilled' ? result.value : []);
+        channels = channels.map((channel, index) => {
+            const latest = histories[index].at(-1);
+            const latestWithVideos = histories[index].findLast(row => Number.isFinite(row.videos));
+            return {
+                ...channel,
+                subscribers: Number.isFinite(latest?.subs) ? latest.subs : channel.subscribers,
+                views: Number.isFinite(latest?.views) ? latest.views : channel.views,
+                videos: latestWithVideos ? latestWithVideos.videos : channel.videos
+            };
+        });
+        renderCards();
+        render();
+
+        const failures = outcomes.map((result, index) => result.status === 'rejected'
+            ? `${channels[index].name || channels[index].id}: ${result.reason.message}`
+            : null).filter(Boolean);
+        if (announce) {
+            $('status').textContent = failures.length
+                ? 'Historical data unavailable for ' + failures.join('; ')
+                : '';
+        } else if (failures.length) {
+            console.warn('Midnight comparison refresh was incomplete:', failures.join('; '));
+        }
+        return failures;
+    })();
+
+    try {
+        return await comparisonRefreshPromise;
+    } finally {
+        comparisonRefreshPromise = null;
+    }
+}
+
+const easternDateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+});
+
+function easternDateKey(date = new Date()) {
+    const parts = Object.fromEntries(
+        easternDateFormatter.formatToParts(date)
+            .filter(part => part.type !== 'literal')
+            .map(part => [part.type, part.value])
+    );
+    return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+let lastEasternRefreshDate = easternDateKey();
+
+async function refreshAtEasternMidnight() {
+    const currentEasternDate = easternDateKey();
+    if (currentEasternDate === lastEasternRefreshDate) return;
+    lastEasternRefreshDate = currentEasternDate;
+    await refreshComparisonData();
+}
+
+window.setInterval(refreshAtEasternMidnight, 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshAtEasternMidnight();
+});
+
+$('addChannel').addEventListener('click', () => addChannelInput());
+
+$('compareForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    $('status').textContent = 'Loading channel information…';
+    $('results').classList.add('hidden');
+    try {
+        const queries = [...document.querySelectorAll('.channel-query')]
+            .map(input => input.value.trim()).filter(Boolean);
+        if (queries.length < 2) throw Error('Enter at least two channels.');
+        channels = await Promise.all(queries.map(resolve));
+        if (new Set(channels.map(c => c.id)).size !== channels.length) {
+            throw Error('Each channel must be different.');
+        }
+        renderCards();
+        $('results').classList.remove('hidden');
+        for (const channel of channels) {
+            SMSArtwork.identity(channel.id, `${apiOrigin}/api/youtube`).then(identity => {
+                const current = channels.find(item => item.id === channel.id);
+                if (current) { current.handle = identity.handle; renderCards(); }
+            }).catch(() => {});
+        }
+        const enrichedChannels = await Promise.all(channels.map(enrichMetadata));
+        channels = enrichedChannels.map(channel => ({
+            ...channel,
+            handle: channels.find(current => current.id === channel.id)?.handle || channel.handle
+        }));
+        renderCards();
+        $('status').textContent = 'Loading historical statistics…';
+        await refreshComparisonData({ announce: true });
+        const url = new URL(location.href);
+        url.searchParams.set('channel_id', channels[0].id);
+        url.searchParams.set('compare_id', channels[1].id);
+        url.searchParams.delete('channels');
+        if (channels.length > 2) url.searchParams.set('channels', channels.slice(2).map(c => c.id).join(','));
+        window.history.replaceState(null, '', url);
+    } catch (error) {
+        $('status').textContent = error.message + ' Make sure the SMS API is running.';
+    }
+});
+
+$('rangeSelect').addEventListener('change', render);
+$('linearEstimation').addEventListener('change', render);
+$('fillZeroViews').addEventListener('change', render);
+const params = new URLSearchParams(location.search);
+const first = params.get('channel_id') || params.get('id') || params.get('first');
+const second = params.get('compare_id') || params.get('second');
+const additional = (params.get('channels') || '').split(',').filter(Boolean);
+const initialInputs = document.querySelectorAll('.channel-query');
+if (first) initialInputs[0].value = first;
+if (second) initialInputs[1].value = second;
+additional.slice(0, MAX_CHANNELS - 2).forEach(addChannelInput);
+updateInputLabels();
+if (first && second) $('compareForm').requestSubmit();
+
+const setTheme = light => {
+    document.body.classList.toggle('light', light);
+    $('themeToggle').textContent = light ? '☀️' : '🌙';
+    localStorage.setItem('theme', light ? 'light' : 'dark');
+    if (channels.length >= 2) render();
+};
+setTheme((localStorage.getItem('theme') || localStorage.getItem('sms-theme')) === 'light');
+$('themeToggle').addEventListener('click', () => setTheme(!document.body.classList.contains('light')));
+  </script>
+</body>
+</html>
